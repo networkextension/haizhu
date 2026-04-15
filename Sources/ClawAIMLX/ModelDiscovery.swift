@@ -5,8 +5,8 @@ import Foundation
 /// Resolution order:
 /// 1. `CLAWAI_MODEL_PATH` environment variable (absolute or `~`-expanded path)
 /// 2. `~/Models/ClawAI/<first valid subdirectory>`
-/// 3. `~/Documents/huggingface/models/mlx-community/Qwen2.5-7B-Instruct-4bit`
-/// 4. `~/Documents/huggingface/models/mlx-community/Qwen2.5-1.5B-Instruct-4bit`
+/// 3. `~/Documents/huggingface/models/mlx-community/Qwen2.5-1.5B-Instruct-4bit` (default, ~900MB)
+/// 4. `~/Documents/huggingface/models/mlx-community/Qwen2.5-7B-Instruct-4bit` (heavier, better quality)
 ///
 /// Returns `nil` if nothing is found, in which case the app falls back to
 /// `MockLLMRunner`.
@@ -30,11 +30,14 @@ public enum ModelDiscovery {
         }
 
         let hfRoot = home.appendingPathComponent("Documents/huggingface/models")
+        // Preference: small-but-capable first so first-run users don't need
+        // to stage an 8GB model. 7B is listed after as an opt-in upgrade.
         let hfCandidates = [
-            "mlx-community/Qwen2.5-7B-Instruct-4bit",
             "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+            "mlx-community/Qwen2.5-3B-Instruct-4bit",
             "mlx-community/Llama-3.2-3B-Instruct-4bit",
             "mlx-community/Phi-3.5-mini-instruct-4bit",
+            "mlx-community/Qwen2.5-7B-Instruct-4bit",
         ]
         for rel in hfCandidates {
             let candidate = hfRoot.appendingPathComponent(rel)

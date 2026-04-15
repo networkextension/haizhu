@@ -40,28 +40,34 @@ inference.
 **Supported model formats**: any MLX-quantized LLM directory that contains
 `config.json` + `*.safetensors` + `tokenizer.json` (what `mlx-community` publishes).
 
+**Recommended default**: `mlx-community/Qwen2.5-1.5B-Instruct-4bit` (~900 MB,
+fits on any Apple Silicon, fast first-token). Step up to 7B once you have
+the disk and want better quality.
+
 **Model discovery order** (first match wins):
 
 1. `CLAWAI_MODEL_PATH` environment variable
 2. `~/Models/ClawAI/<first valid subdirectory>`
-3. `~/Documents/huggingface/models/mlx-community/Qwen2.5-7B-Instruct-4bit`
-4. `~/Documents/huggingface/models/mlx-community/Qwen2.5-1.5B-Instruct-4bit`
+3. `~/Documents/huggingface/models/mlx-community/Qwen2.5-1.5B-Instruct-4bit` ← default
+4. `~/Documents/huggingface/models/mlx-community/Qwen2.5-3B-Instruct-4bit`
 5. `~/Documents/huggingface/models/mlx-community/Llama-3.2-3B-Instruct-4bit`
 6. `~/Documents/huggingface/models/mlx-community/Phi-3.5-mini-instruct-4bit`
+7. `~/Documents/huggingface/models/mlx-community/Qwen2.5-7B-Instruct-4bit`
 
 If none is found, ClawAI falls back to `MockLLMRunner` (offline canned demo)
 and the sidebar footer shows "Mock LLM (offline demo)".
 
-**Quick start with Qwen2.5-7B-Instruct-4bit**:
+**Quick start with Qwen2.5-1.5B-Instruct-4bit**:
 
 ```bash
 # Option A: drop the model into ~/Models/ClawAI/
 mkdir -p ~/Models/ClawAI
-# download e.g. from https://huggingface.co/mlx-community/Qwen2.5-7B-Instruct-4bit
-# into ~/Models/ClawAI/Qwen2.5-7B-Instruct-4bit/
+# download from https://huggingface.co/mlx-community/Qwen2.5-1.5B-Instruct-4bit
+# into ~/Models/ClawAI/Qwen2.5-1.5B-Instruct-4bit/
+#   config.json, tokenizer.json, tokenizer_config.json, model.safetensors, ...
 
 # Option B: explicit path
-export CLAWAI_MODEL_PATH=/path/to/Qwen2.5-7B-Instruct-4bit
+export CLAWAI_MODEL_PATH=/path/to/Qwen2.5-1.5B-Instruct-4bit
 swift run ClawAI
 ```
 
