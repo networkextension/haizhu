@@ -6,13 +6,28 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(AppState.Tab.allCases, selection: $state.selectedTab) { tab in
-                Label(tab.rawValue, systemImage: tab.systemImage)
-                    .tag(tab)
+            VStack(alignment: .leading, spacing: 0) {
+                List(AppState.Tab.allCases, selection: $state.selectedTab) { tab in
+                    Label(tab.rawValue, systemImage: tab.systemImage)
+                        .tag(tab)
+                }
+                .listStyle(.sidebar)
+
+                Divider()
+                HStack(spacing: 6) {
+                    Image(systemName: state.backend == .mock ? "moon" : "cpu")
+                        .foregroundStyle(.secondary)
+                    Text(state.backend.label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
             }
-            .listStyle(.sidebar)
             .navigationTitle("ClawAI")
-            .frame(minWidth: 180)
+            .frame(minWidth: 200)
         } detail: {
             switch state.selectedTab {
             case .explain:  ExplainView()

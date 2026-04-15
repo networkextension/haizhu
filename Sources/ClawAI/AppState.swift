@@ -1,9 +1,24 @@
 import Foundation
 import SwiftUI
 import ClawAICore
+import ClawAIMLX
 
 @MainActor
 final class AppState: ObservableObject {
+
+    enum Backend: Equatable {
+        case mock
+        case mlx(URL)
+
+        var label: String {
+            switch self {
+            case .mock: return "Mock LLM (offline demo)"
+            case .mlx(let url): return "MLX · \(url.lastPathComponent)"
+            }
+        }
+    }
+
+    @Published private(set) var backend: Backend = .mock
     enum Tab: String, CaseIterable, Identifiable {
         case explain = "Explain"
         case diagnose = "Diagnose"
@@ -44,8 +59,23 @@ final class AppState: ObservableObject {
 
     let pipeline: Pipeline
 
-    init(pipeline: Pipeline = Pipeline()) {
-        self.pipeline = pipeline
+    init(pipeline: Pipeline? = nil) {
+        if let pipeline {
+            self.pipeline = pipeline
+            return
+        }
+        if let modelURL = ModelDiscovery.locate() {
+            let runner = MLXLLMRunner(config: .init(modelDirectory: modelURL))
+            self.pipeline = Pipeline(llm: runner)
+            self.backend = .mlx(modelURL)
+            // Warm the model on a detached task so the first user click is fast.
+            Task.detached(priority: .userInitiated) {
+                try? await runner.preload()
+            }
+        } else {
+            self.pipeline = Pipeline()
+            self.backend = .mock
+        }
     }
 
     // MARK: - Explain
